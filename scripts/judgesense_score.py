@@ -82,11 +82,16 @@ def score(pred_path: Path, only_task: Optional[str] = None,
     unknown = 0
     duplicates = 0
     seen = set()
-    for line in pred_path.open(encoding="utf-8"):
+    for line_no, line in enumerate(pred_path.open(encoding="utf-8"), start=1):
         line = line.strip()
         if not line:
             continue
-        p = json.loads(line)
+        try:
+            p = json.loads(line)
+        except json.JSONDecodeError:
+            raise SystemExit(
+                f"invalid JSON in {pred_path}: line {line_no}"
+            ) from None
         pid = str(p.get("pair_id"))
         row = bench.get(pid)
         if row is None:
